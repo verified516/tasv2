@@ -25,7 +25,10 @@ To make any changes, it helps to know where to find things. Here is a map of the
 
 - **`/static`**: This folder contains assets that don't change, like CSS files for styling (`/static/css`) and JavaScript files for interactive features (`/static/js`). If you want to change the color of something, or the font size, you'll want to look in the CSS files.
 
-- **`/routes`**: This folder contains the Python files that define the application's URLs. When you visit a page, like `/login` or `/dashboard`, the code in this folder decides what happens and which HTML template to show you.
+- **`/routes`**: This folder contains the Python files that define the application's URLs (the different pages). When you visit a page, like `/login` or `/dashboard`, the code in this folder decides what happens and which HTML template to show you. The folder is organized by user role:
+    - **`auth_routes.py`**: Handles all authentication-related pages, such as the login and logout functionality. If you want to change how users log in, you would look here.
+    - **`admin_routes.py`**: Contains all the logic for the administrator's dashboard and features. This includes managing teachers, viewing all schedules, and handling substitution assignments.
+    - **`teacher_routes.py`**: Contains all the logic for the teacher's view. This includes the teacher's personal dashboard, their schedule, and pages for requesting substitution transfers.
 
 - **`models.py`**: This file defines the structure of the data used in the application, like the `User` and `Teacher` information. It talks to the database. You would edit this only for advanced changes to the data structure.
 
@@ -81,3 +84,41 @@ To see your changes live, you need to run the application.
 4.  **Open your web browser** and go to the address that is shown in the terminal (usually `http://0.0.0.0:5000` or `http://127.0.0.1:5000`).
 
 This will start the application in "development mode," which means it will automatically reload whenever you save a file. This is very helpful for seeing your changes right away.
+
+## Practical Examples
+
+To bring it all together, here are a couple of step-by-step scenarios.
+
+### Example 1: Change the title on the Admin Dashboard
+
+Let's say you want to change the main heading on the admin dashboard from "Admin Dashboard" to "Administrator Control Panel".
+
+1.  **Identify the route:** The admin dashboard is controlled by `routes/admin_routes.py`. Looking in that file, you would find the function that handles the `/admin/dashboard` URL. This function likely renders a template, for example `admin/dashboard.html`.
+2.  **Locate the template:** Go to the `/templates/admin` folder and open `dashboard.html`.
+3.  **Edit the text:** Inside this file, you will find the text "Admin Dashboard", probably inside an `<h1>` tag. Change it to "Administrator Control Panel".
+4.  **Save and view:** Save the file. If the application is running, your browser should refresh automatically to show the change.
+
+### Example 2: Add a "Phone Number" field to the Teacher profile
+
+This is a more advanced change. Let's say you want to store a phone number for each teacher.
+
+1.  **Update the database model:**
+    - Open `models.py`.
+    - Find the `Teacher` class.
+    - Add a new line to define the phone number field, like: `phone_number = db.Column(db.String(20), nullable=True)`. This tells the database to add a new column to the `teachers` table.
+
+2.  **Update the form:**
+    - Open `forms.py`.
+    - Find the `TeacherForm` class (or whatever form is used for adding/editing teachers).
+    - Add a new line for the phone number field, like: `phone_number = StringField('Phone Number')`.
+
+3.  **Update the template:**
+    - Go to the `/templates/admin` folder and find the HTML file used for adding or editing a teacher (e.g., `edit_teacher.html`).
+    - Copy the HTML code for an existing form field and modify it for the new `phone_number` field. This will make the new field appear on the web page.
+
+4.  **Update the route logic:**
+    - Open `routes/admin_routes.py`.
+    - Find the function that handles adding/editing a teacher.
+    - Update the code to save the `phone_number` from the form to the `Teacher` object in the database.
+
+These examples show how different files in the project work together. For small text changes, you might only edit one file. For bigger feature changes, you might need to edit several.
